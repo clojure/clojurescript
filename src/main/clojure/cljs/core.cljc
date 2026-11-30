@@ -729,11 +729,11 @@
                                          (core/list `cljs.core/req! gmap bk))
                                        (core/list `cljs.core/get gmap bk)))]
                        (if (core/and req? missing)
-                         (let [ret (conj ret
-                                     gtemp bv
-                                     gnotfound? `(identical? ~gtemp ~gnotfound)
-                                     missing `(if ~gnotfound? (assoc ~missing ~bk nil) ~missing)
-                                     (if (ident? bb) local gtemp) `(when-not ~gnotfound? ~gtemp))]
+                         (core/let [ret (conj ret
+                                          gtemp bv
+                                          gnotfound? `(identical? ~gtemp ~gnotfound)
+                                          missing `(if ~gnotfound? (assoc ~missing ~bk nil) ~missing)
+                                          (if (ident? bb) local gtemp) `(when-not ~gnotfound? ~gtemp))]
                            (if (ident? bb) ret (pb ret bb gtemp)))
                          (if (ident? bb)
                            (core/-> ret (conj local bv))
