@@ -7,6 +7,7 @@
 ;   You must not remove this notice, or any other, from this software.
 
 (ns cljs.destructuring-test
+  (:refer-global :only [Error])
   (:refer-clojure :exclude [iter])
   (:require [cljs.test :refer-macros [deftest testing is are]]
             [clojure.string :as s]
@@ -228,10 +229,10 @@
   (let [sample-map {:a 1 :b 2}]
     (testing ":keys! happy path, binds and throws when key missing"
       (is (= 1 (let [{:keys! [a b]} sample-map] a)))
-      (is (thrown? js/Error (let [{:keys! [a b]} {:a 1}] a))))
+      (is (thrown? Error (let [{:keys! [a b]} {:a 1}] a))))
     (testing ":keys! with & bind and don't bind"
       (is (= 1 (let [{:keys! [a & :b]} sample-map] a)))
-      (is (thrown? js/Error (let [{:keys! [a & :b]} {:a 1}] a))))
+      (is (thrown? Error (let [{:keys! [a & :b]} {:a 1}] a))))
     (testing "nested maps with :keys! &"
       (let [sample-map {:a 1 :b {:a 2 :b 3 :c 4 :d 42}}
             {a :a {aa :a :as m :keys! [b c & :d]} :b} sample-map]
@@ -240,8 +241,8 @@
         (is (= aa 2))
         (is (= b 3))
         (is (= c 4))
-        (is (thrown? js/Error (let [{a :a {aa :a :as m :keys! [b c & :d :e]} :b} sample-map] a)))
-        (is (thrown? js/Error (let [{a :a {aa :a :as m :keys! [b c & :d]} :b} (update sample-map :b dissoc :c)] a)))))
+        (is (thrown? Error (let [{a :a {aa :a :as m :keys! [b c & :d :e]} :b} sample-map] a)))
+        (is (thrown? Error (let [{a :a {aa :a :as m :keys! [b c & :d]} :b} (update sample-map :b dissoc :c)] a)))))
     (testing "a broad range of qualified names/declarators with :keys! &"
       (let [sample-map {:foo/a 1 :b 2 :foo/c 3}
             {:keys! [foo/a & :b]} sample-map
@@ -250,8 +251,8 @@
             {:foo/keys! [aa & :foo/cc]} sample-map2]
         (is (= a 1))
         (is (= b 2))
-        (is (thrown? js/Error (let [{:keys! [b & :foo/c]} (dissoc sample-map :b)] b)))
-        (is (thrown? js/Error (let [{:keys! [b & :foo/c]} (dissoc sample-map :foo/c)] b)))
+        (is (thrown? Error (let [{:keys! [b & :foo/c]} (dissoc sample-map :b)] b)))
+        (is (thrown? Error (let [{:keys! [b & :foo/c]} (dissoc sample-map :foo/c)] b)))
         (is (= 1 (let [{:foo/keys! [aa & :bb]} sample-map2] aa)))
         (is (= aa 1))
         (is (= 1 (let [{:keys! [::a & ::b]} {::a 1 , ::b 2}] a)))))))
@@ -260,10 +261,10 @@
   (let [sample-map '{a 1 b 2}]
     (testing ":syms! happy path, binds and throws when key missing"
       (is (= 1 (let [{:syms! [a b]} sample-map] a)))
-      (is (thrown? js/Error (let [{:syms! [a b]} {:a 1}] a))))
+      (is (thrown? Error (let [{:syms! [a b]} {:a 1}] a))))
     (testing ":syms! with & bind and don't bind"
       (is (= 1 (let [{:syms! [a & 'b]} sample-map] a)))
-      (is (thrown? js/Error (let [{:syms! [a & 'b]} {:a 1}] a))))
+      (is (thrown? Error (let [{:syms! [a & 'b]} {:a 1}] a))))
     (testing "nested maps with :syms! &"
       (let [sample-map '{a 1 b {a 2 b 3 c 4 d 42}}
             {a 'a {aa 'a :as m :syms! [b c & 'd]} 'b} sample-map]
@@ -272,8 +273,8 @@
         (is (= aa 2))
         (is (= b 3))
         (is (= c 4))
-        (is (thrown? js/Error (let [{a 'a {aa :a :as m :syms! [b c & 'd 'e]} 'b} sample-map] a)))
-        (is (thrown? js/Error (let [{a 'a {aa :a :as m :syms! [b c & 'd]} 'b} (update sample-map 'b dissoc 'c)] a)))))
+        (is (thrown? Error (let [{a 'a {aa :a :as m :syms! [b c & 'd 'e]} 'b} sample-map] a)))
+        (is (thrown? Error (let [{a 'a {aa :a :as m :syms! [b c & 'd]} 'b} (update sample-map 'b dissoc 'c)] a)))))
     (testing "a broad range of qualified names/declarators with :syms! &"
       (let [sample-map '{foo/a 1 b 2 foo/c 3}
             {:syms! [foo/a & 'b]} sample-map
@@ -282,8 +283,8 @@
             {:foo/syms! [aa & 'foo/cc]} sample-map2]
         (is (= a 1))
         (is (= b 2))
-        (is (thrown? js/Error (let [{:syms! [b & 'foo/c]} (dissoc sample-map 'b)] b)))
-        (is (thrown? js/Error (let [{:syms! [b & 'foo/c]} (dissoc sample-map 'foo/c)] b)))
+        (is (thrown? Error (let [{:syms! [b & 'foo/c]} (dissoc sample-map 'b)] b)))
+        (is (thrown? Error (let [{:syms! [b & 'foo/c]} (dissoc sample-map 'foo/c)] b)))
         (is (= aa 1))
         (is (= 1 (let [{:foo/syms! [aa & 'bb]} sample-map2] aa)))))))
 
@@ -291,10 +292,10 @@
   (let [sample-map {"a" 1 "b" 2}]
     (testing ":strs! happy path, binds and throws when key missing"
       (is (= 1 (let [{:strs! [a b]} sample-map] a)))
-      (is (thrown? js/Error (let [{:strs! [a b]} {:a 1}] a))))
+      (is (thrown? Error (let [{:strs! [a b]} {:a 1}] a))))
     (testing ":strs! with & bind and don't bind"
       (is (= 1 (let [{:strs! [a & "b"]} sample-map] a)))
-      (is (thrown? js/Error (let [{:strs! [a & "b"]} {:a 1}] a))))
+      (is (thrown? Error (let [{:strs! [a & "b"]} {:a 1}] a))))
     (testing "nested maps with :strs! &"
       (let [sample-map {"a" 1 "b" {"a" 2 "b" 3 "c" 4 "d" 42}}
             {a "a" {aa "a" :as m :strs! [b c & "d"]} "b"} sample-map]
@@ -303,8 +304,8 @@
         (is (= aa 2))
         (is (= b 3))
         (is (= c 4))
-        (is (thrown? js/Error (let [{a "a" {aa "a" :as m :strs! [b c & "d" "e"]} "b"} sample-map] a)))
-        (is (thrown? js/Error (let [{a "a" {aa "a" :as m :strs! [b c & "d"]} "b"} (update sample-map "b" dissoc "c")] a)))))))
+        (is (thrown? Error (let [{a "a" {aa "a" :as m :strs! [b c & "d" "e"]} "b"} sample-map] a)))
+        (is (thrown? Error (let [{a "a" {aa "a" :as m :strs! [b c & "d"]} "b"} (update sample-map "b" dissoc "c")] a)))))))
 
 (deftest select-directive
   (let [m {:a 1 :b 2 :c 3 :d 4
@@ -575,18 +576,18 @@
       (is (= 1 (let [{:req! {a 'long-a}} sym-map] a)))
       (is (= 1 (let [{:req! {a "long-a"}} str-map] a)))
 
-      (is (thrown? js/Error (let [{:req! {a :long-a}} {}] a)))
-      (is (thrown? js/Error (let [{:req! {a 'long-a}} {}] a)))
-      (is (thrown? js/Error (let [{:req! {a "long-a"}} {}] a))))
+      (is (thrown? Error (let [{:req! {a :long-a}} {}] a)))
+      (is (thrown? Error (let [{:req! {a 'long-a}} {}] a)))
+      (is (thrown? Error (let [{:req! {a "long-a"}} {}] a))))
 
     (testing "destructure-form/key form in :req!"
       (is (= 3 (let [{:req! {{:keys! [c]} :nested}} kw-map] c)))
       (is (= 3 (let [{:req! {{:syms! [c]} 'nested}} sym-map] c)))
       (is (= 3 (let [{:req! {{:strs! [c]} "nested"}} str-map] c)))
 
-      (is (thrown? js/Error (let [{:req! {{:keys! [c]} :nested}} {}] c)))
-      (is (thrown? js/Error (let [{:req! {{:syms! [c]} 'nested}} {}] c)))
-      (is (thrown? js/Error (let [{:req! {{:strs! [c]} "nested"}} {}] c))))
+      (is (thrown? Error (let [{:req! {{:keys! [c]} :nested}} {}] c)))
+      (is (thrown? Error (let [{:req! {{:syms! [c]} 'nested}} {}] c)))
+      (is (thrown? Error (let [{:req! {{:strs! [c]} "nested"}} {}] c))))
 
     (testing "mixing :req! with checked and optional keys "
       (is (= [1 2 nil] (let [{:keys! [b], :keys [d], :req! {a :long-a}} kw-map] [a b d])))
