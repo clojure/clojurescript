@@ -623,7 +623,15 @@
       (is (= '{nested {c 3}}
              (let [{:syms! [b], :syms [d], :req! {a 'long-a}, :or {d 42}, :excess exc} sym-map] exc)))
       (is (= {"nested" {"c" 3}}
-             (let [{:strs! [b], :strs [d], :req! {a "long-a"}, :or {d 42}, :excess exc} str-map] exc))))))
+             (let [{:strs! [b], :strs [d], :req! {a "long-a"}, :or {d 42}, :excess exc} str-map] exc))))
+
+    (testing ":req! with :all"
+      (is (= {:d 42, :long-a 1, :b 2, :nested {:c 3}}
+             (let [{:keys! [b], :keys [d], :req! {a :long-a}, :or {d 42}, :all all} kw-map] all)))
+      (is (= '{d 42, long-a 1, b 2, nested {c 3}}
+             (let [{:syms! [b], :syms [d], :req! {a 'long-a}, :or {d 42}, :all all} sym-map] all)))
+      (is (= {"d" 42, "long-a" 1, "b" 2, "nested" {"c" 3}}
+             (let [{:strs! [b], :strs [d], :req! {a "long-a"}, :or {d 42}, :all all} str-map] all))))))
 
 (deftest missing-directive
   (let [keys-map {:a 1 :b 2 :nest {:aa 10}}
