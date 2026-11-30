@@ -466,6 +466,10 @@
   (testing ":or defaults must correspond to binding with :all plus &"
     (is (thrown? Exception (compile-simple-form '(let [{:keys [a b & :c] :or {c 42} :all m} {:a 1 :b 2}] m))))))
 
+(deftest req!-directive
+  (testing ":req! with :or"
+    (is (thrown? Exception (compile-simple-form '(let [{:req! {b :b}, :or {b 42}} {}] b))))))
+
 ;; CLJS-1225
 
 (comment

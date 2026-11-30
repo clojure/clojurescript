@@ -7,6 +7,7 @@
 ;   You must not remove this notice, or any other, from this software.
 
 (ns cljs.destructuring-test
+  (:refer-global :only [Error])
   (:refer-clojure :exclude [iter])
   (:require [cljs.test :refer-macros [deftest testing is are]]
             [clojure.string :as s]
@@ -228,10 +229,10 @@
   (let [sample-map {:a 1 :b 2}]
     (testing ":keys! happy path, binds and throws when key missing"
       (is (= 1 (let [{:keys! [a b]} sample-map] a)))
-      (is (thrown? js/Error (let [{:keys! [a b]} {:a 1}] a))))
+      (is (thrown? Error (let [{:keys! [a b]} {:a 1}] a))))
     (testing ":keys! with & bind and don't bind"
       (is (= 1 (let [{:keys! [a & :b]} sample-map] a)))
-      (is (thrown? js/Error (let [{:keys! [a & :b]} {:a 1}] a))))
+      (is (thrown? Error (let [{:keys! [a & :b]} {:a 1}] a))))
     (testing "nested maps with :keys! &"
       (let [sample-map {:a 1 :b {:a 2 :b 3 :c 4 :d 42}}
             {a :a {aa :a :as m :keys! [b c & :d]} :b} sample-map]
@@ -240,8 +241,8 @@
         (is (= aa 2))
         (is (= b 3))
         (is (= c 4))
-        (is (thrown? js/Error (let [{a :a {aa :a :as m :keys! [b c & :d :e]} :b} sample-map] a)))
-        (is (thrown? js/Error (let [{a :a {aa :a :as m :keys! [b c & :d]} :b} (update sample-map :b dissoc :c)] a)))))
+        (is (thrown? Error (let [{a :a {aa :a :as m :keys! [b c & :d :e]} :b} sample-map] a)))
+        (is (thrown? Error (let [{a :a {aa :a :as m :keys! [b c & :d]} :b} (update sample-map :b dissoc :c)] a)))))
     (testing "a broad range of qualified names/declarators with :keys! &"
       (let [sample-map {:foo/a 1 :b 2 :foo/c 3}
             {:keys! [foo/a & :b]} sample-map
@@ -250,8 +251,8 @@
             {:foo/keys! [aa & :foo/cc]} sample-map2]
         (is (= a 1))
         (is (= b 2))
-        (is (thrown? js/Error (let [{:keys! [b & :foo/c]} (dissoc sample-map :b)] b)))
-        (is (thrown? js/Error (let [{:keys! [b & :foo/c]} (dissoc sample-map :foo/c)] b)))
+        (is (thrown? Error (let [{:keys! [b & :foo/c]} (dissoc sample-map :b)] b)))
+        (is (thrown? Error (let [{:keys! [b & :foo/c]} (dissoc sample-map :foo/c)] b)))
         (is (= 1 (let [{:foo/keys! [aa & :bb]} sample-map2] aa)))
         (is (= aa 1))
         (is (= 1 (let [{:keys! [::a & ::b]} {::a 1 , ::b 2}] a)))))))
@@ -260,10 +261,10 @@
   (let [sample-map '{a 1 b 2}]
     (testing ":syms! happy path, binds and throws when key missing"
       (is (= 1 (let [{:syms! [a b]} sample-map] a)))
-      (is (thrown? js/Error (let [{:syms! [a b]} {:a 1}] a))))
+      (is (thrown? Error (let [{:syms! [a b]} {:a 1}] a))))
     (testing ":syms! with & bind and don't bind"
       (is (= 1 (let [{:syms! [a & 'b]} sample-map] a)))
-      (is (thrown? js/Error (let [{:syms! [a & 'b]} {:a 1}] a))))
+      (is (thrown? Error (let [{:syms! [a & 'b]} {:a 1}] a))))
     (testing "nested maps with :syms! &"
       (let [sample-map '{a 1 b {a 2 b 3 c 4 d 42}}
             {a 'a {aa 'a :as m :syms! [b c & 'd]} 'b} sample-map]
@@ -272,8 +273,8 @@
         (is (= aa 2))
         (is (= b 3))
         (is (= c 4))
-        (is (thrown? js/Error (let [{a 'a {aa :a :as m :syms! [b c & 'd 'e]} 'b} sample-map] a)))
-        (is (thrown? js/Error (let [{a 'a {aa :a :as m :syms! [b c & 'd]} 'b} (update sample-map 'b dissoc 'c)] a)))))
+        (is (thrown? Error (let [{a 'a {aa :a :as m :syms! [b c & 'd 'e]} 'b} sample-map] a)))
+        (is (thrown? Error (let [{a 'a {aa :a :as m :syms! [b c & 'd]} 'b} (update sample-map 'b dissoc 'c)] a)))))
     (testing "a broad range of qualified names/declarators with :syms! &"
       (let [sample-map '{foo/a 1 b 2 foo/c 3}
             {:syms! [foo/a & 'b]} sample-map
@@ -282,8 +283,8 @@
             {:foo/syms! [aa & 'foo/cc]} sample-map2]
         (is (= a 1))
         (is (= b 2))
-        (is (thrown? js/Error (let [{:syms! [b & 'foo/c]} (dissoc sample-map 'b)] b)))
-        (is (thrown? js/Error (let [{:syms! [b & 'foo/c]} (dissoc sample-map 'foo/c)] b)))
+        (is (thrown? Error (let [{:syms! [b & 'foo/c]} (dissoc sample-map 'b)] b)))
+        (is (thrown? Error (let [{:syms! [b & 'foo/c]} (dissoc sample-map 'foo/c)] b)))
         (is (= aa 1))
         (is (= 1 (let [{:foo/syms! [aa & 'bb]} sample-map2] aa)))))))
 
@@ -291,10 +292,10 @@
   (let [sample-map {"a" 1 "b" 2}]
     (testing ":strs! happy path, binds and throws when key missing"
       (is (= 1 (let [{:strs! [a b]} sample-map] a)))
-      (is (thrown? js/Error (let [{:strs! [a b]} {:a 1}] a))))
+      (is (thrown? Error (let [{:strs! [a b]} {:a 1}] a))))
     (testing ":strs! with & bind and don't bind"
       (is (= 1 (let [{:strs! [a & "b"]} sample-map] a)))
-      (is (thrown? js/Error (let [{:strs! [a & "b"]} {:a 1}] a))))
+      (is (thrown? Error (let [{:strs! [a & "b"]} {:a 1}] a))))
     (testing "nested maps with :strs! &"
       (let [sample-map {"a" 1 "b" {"a" 2 "b" 3 "c" 4 "d" 42}}
             {a "a" {aa "a" :as m :strs! [b c & "d"]} "b"} sample-map]
@@ -303,8 +304,8 @@
         (is (= aa 2))
         (is (= b 3))
         (is (= c 4))
-        (is (thrown? js/Error (let [{a "a" {aa "a" :as m :strs! [b c & "d" "e"]} "b"} sample-map] a)))
-        (is (thrown? js/Error (let [{a "a" {aa "a" :as m :strs! [b c & "d"]} "b"} (update sample-map "b" dissoc "c")] a)))))))
+        (is (thrown? Error (let [{a "a" {aa "a" :as m :strs! [b c & "d" "e"]} "b"} sample-map] a)))
+        (is (thrown? Error (let [{a "a" {aa "a" :as m :strs! [b c & "d"]} "b"} (update sample-map "b" dissoc "c")] a)))))))
 
 (deftest select-directive
   (let [m {:a 1 :b 2 :c 3 :d 4
@@ -566,6 +567,72 @@
         (is (= {:foo/y 2000} exmix))
         (is (nil? exall))))))
 
+(deftest req!-directive
+  (let [kw-map {:long-a 1 :b 2 :nested {:c 3}}
+        sym-map '{long-a 1 b 2 nested {c 3}}
+        str-map {"long-a" 1 "b" 2 "nested" {"c" 3}}]
+    (testing "name/key binding form in :req!"
+      (is (= 1 (let [{:req! {a :long-a}} kw-map] a)))
+      (is (= 1 (let [{:req! {a 'long-a}} sym-map] a)))
+      (is (= 1 (let [{:req! {a "long-a"}} str-map] a)))
+
+      (is (thrown? Error (let [{:req! {a :long-a}} {}] a)))
+      (is (thrown? Error (let [{:req! {a 'long-a}} {}] a)))
+      (is (thrown? Error (let [{:req! {a "long-a"}} {}] a))))
+
+    (testing "destructure-form/key form in :req!"
+      (is (= 3 (let [{:req! {{:keys! [c]} :nested}} kw-map] c)))
+      (is (= 3 (let [{:req! {{:syms! [c]} 'nested}} sym-map] c)))
+      (is (= 3 (let [{:req! {{:strs! [c]} "nested"}} str-map] c)))
+
+      (is (thrown? Error (let [{:req! {{:keys! [c]} :nested}} {}] c)))
+      (is (thrown? Error (let [{:req! {{:syms! [c]} 'nested}} {}] c)))
+      (is (thrown? Error (let [{:req! {{:strs! [c]} "nested"}} {}] c))))
+
+    (testing "mixing :req! with checked and optional keys "
+      (is (= [1 2 nil] (let [{:keys! [b], :keys [d], :req! {a :long-a}} kw-map] [a b d])))
+      (is (= [1 2 nil] (let [{:syms! [b], :syms [d], :req! {a 'long-a}} sym-map] [a b d])))
+      (is (= [1 2 nil] (let [{:strs! [b], :strs [d], :req! {a "long-a"}} str-map] [a b d]))))
+
+    (testing ":req! with :or"
+      (is (= [1 2 42] (let [{:keys! [b], :keys [d], :req! {a :long-a}, :or {d 42}} kw-map] [a b d])))
+      (is (= [1 2 42] (let [{:syms! [b], :syms [d], :req! {a 'long-a}, :or {d 42}} sym-map] [a b d])))
+      (is (= [1 2 42] (let [{:strs! [b], :strs [d], :req! {a "long-a"}, :or {d 42}} str-map] [a b d])))
+      )
+
+    (testing ":req! with :missing collects"
+      (is (= {:long-a nil} (let [{:req! {a :long-a}, :missing miss} {}] miss)))
+      (is (= '{long-a nil} (let [{:req! {a 'long-a}, :missing miss} {}] miss)))
+      (is (= {"long-a" nil} (let [{:req! {a "long-a"}, :missing miss} {}] miss)))
+
+      (is (= {:nested {:c nil}} (let [{:req! {{:keys! [c]} :nested}, :missing miss} {}] miss)))
+      (is (= '{nested {c nil}} (let [{:req! {{:syms! [c]} 'nested}, :missing miss} {}] miss)))
+      (is (= {"nested" {"c" nil}} (let [{:req! {{:strs! [c]} "nested"}, :missing miss} {}] miss))))
+
+    (testing ":req! with :select"
+      (is (= {:long-a 1, :b 2, :d 42}
+             (let [{:keys! [b], :keys [d], :req! {a :long-a}, :or {d 42}, :select sel} kw-map] sel)))
+      (is (= '{b 2, long-a 1, d 42}
+             (let [{:syms! [b], :syms [d], :req! {a 'long-a}, :or {d 42}, :select sel} sym-map] sel)))
+      (is (= {"d" 42, "long-a" 1, "b" 2}
+             (let [{:strs! [b], :strs [d], :req! {a "long-a"}, :or {d 42}, :select sel} str-map] sel))))
+
+    (testing ":req! with :excess"
+      (is (= {:nested {:c 3}}
+             (let [{:keys! [b], :keys [d], :req! {a :long-a}, :or {d 42}, :excess exc} kw-map] exc)))
+      (is (= '{nested {c 3}}
+             (let [{:syms! [b], :syms [d], :req! {a 'long-a}, :or {d 42}, :excess exc} sym-map] exc)))
+      (is (= {"nested" {"c" 3}}
+             (let [{:strs! [b], :strs [d], :req! {a "long-a"}, :or {d 42}, :excess exc} str-map] exc))))
+
+    (testing ":req! with :all"
+      (is (= {:d 42, :long-a 1, :b 2, :nested {:c 3}}
+             (let [{:keys! [b], :keys [d], :req! {a :long-a}, :or {d 42}, :all all} kw-map] all)))
+      (is (= '{d 42, long-a 1, b 2, nested {c 3}}
+             (let [{:syms! [b], :syms [d], :req! {a 'long-a}, :or {d 42}, :all all} sym-map] all)))
+      (is (= {"d" 42, "long-a" 1, "b" 2, "nested" {"c" 3}}
+             (let [{:strs! [b], :strs [d], :req! {a "long-a"}, :or {d 42}, :all all} str-map] all))))))
+
 (deftest missing-directive
   (let [keys-map {:a 1 :b 2 :nest {:aa 10}}
         {:keys! [a b], :missing mkeys-nil} keys-map
@@ -636,6 +703,155 @@
     (testing "that a nested map required keys is captured with the outer :missing"
       (let [{:keys! [a b], {:keys! [bb]} :nest :missing mkeys-outer} keys-map]
         (is (= mkeys-outer {:nest {:bb nil}}))))))
+
+(deftest selector-test
+  (let [sample-map {:a 1 :b 2 :c 3 :d 4
+                    :e 5
+                    ::x 10000
+                    :nested {:aa 1 'saa 10}}]
+    ;; compile time
+    #_(testing "error cases"
+      (is (thrown? Exception (eval '(selector {:keys [a b]}))))
+      (is (thrown? Exception (eval '(selector sample-map))))
+      (is (thrown? Exception (eval '(selector nil))))
+      (is (thrown? Exception (eval '(selector {})))))
+
+    (testing "single directives return their values directly"
+      (let [ex1 (selector {:keys [a b & :c :z]
+                           :keys! [d]
+                           :select keys-sel})]
+        (is (= {:a 1 :b 2 :c 3 :d 4}
+               (ex1 sample-map)))
+
+        (testing "checked keys without :missing should throw"
+          (is (thrown? Error (ex1 (dissoc sample-map :d)))))
+
+        (testing ":select with :or"
+          (let [ex1 (selector {:keys [a b & :c :z]
+                               :keys! [d]
+                               :select keys-sel
+                               :or {:z 42}})]
+            (is (= {:a 1 :b 2 :c 3 :d 4 :z 42}
+                   (ex1 sample-map))))))
+
+      (let [ex1 (selector {:keys [a b & :c :z]
+                           :keys! [d]
+                           :all keys-all})]
+        (is (= sample-map (ex1 sample-map))))
+
+      (let [ex1 (selector {:keys [a b & :c :z]
+                           :keys! [d]
+                           :missing keys-missing})]
+        (is (nil? (ex1 sample-map)))
+        (is (= {:d nil} (ex1 (dissoc sample-map :d)))))
+
+      (let [ex1 (selector {:keys [a b & :c :z]
+                           :keys! [d]
+                           :excess keys-excess})]
+        (is (= (dissoc sample-map :a :b :c :d) (ex1 sample-map)))))
+
+    (testing ":select plus :missing"
+      (testing "but nothing missing"
+        (let [ex2 (selector {:keys [a b & :c :z]
+                             :keys! [d]
+                             :select keys-sel
+                             :missing keys-missing})]
+          (is (= {:select {:a 1 :b 2 :c 3 :d 4}}
+                 (ex2 sample-map)))))
+
+      (testing "nested with :missing regression"
+        (let [f (selector {:req! {{:as c} :card}
+                           :missing m})]
+          (are [m exp] (= exp (f m))
+            {}  {:card nil}
+            nil {:card nil}
+            {:card {}} nil
+            {:card {:n 42}} nil))))
+
+    (testing ":select plus :all"
+      (let [ex3 (selector {:keys [a b & :c :z]
+                           :keys! [d]
+                           :select keys-sel
+                           :missing keys-missing
+                           :all keys-all})]
+        (is (= {:select {:a 1 :b 2 :c 3 :d 4}
+                :all sample-map}
+               (ex3 sample-map)))))
+
+    (testing ":select, :all, and :excess"
+      (let [ex4 (selector {:keys [a b & :c :z]
+                           :keys! [d]
+                           :select keys-sel
+                           :missing keys-missing
+                           :all keys-all
+                           :excess keys-excess})]
+        (is (= {:select {:a 1 :b 2 :c 3 :d 4}
+                :excess (dissoc sample-map :a :b :c :d)
+                :all sample-map}
+               (ex4 sample-map)))
+        (testing "plus :missing"
+          (is (= {:d nil}
+                 (:missing (ex4 (dissoc sample-map :d))))))))
+
+    (testing "directive names bound to _"
+      (let [ex_ (selector {:keys [a b & :c :z]
+                           :keys! [d]
+                           :select _
+                           :missing _
+                           :all _
+                           :excess _})]
+        (is (= {:select {:a 1 :b 2 :c 3 :d 4}
+                :excess (dissoc sample-map :a :b :c :d)
+                :all sample-map}
+               (ex_ sample-map)))))
+
+    (testing "nested :select"
+      (let [exnest (selector {{aa :aa saa 'saa
+                               :select nest-sel} :nested
+                              aqx ::x
+                              :select tl-sel})]
+        (is (= {::x 10000 :nested {:aa 1 'saa 10}}
+               (exnest sample-map))))
+
+      (testing "nested with :select regression"
+        (let [f (selector {:req! {{:keys [a]} :card}
+                           :missing m
+                           :select  s})]
+          (are [m exp] (= exp (f m))
+            {}  {:missing {:card nil} :select {}}
+            nil {:missing {:card nil}}
+            {:card {}} {:select {:card {}}}
+            {:card {:n 42}} {:select {:card {}}}
+            {:card {:a 42}} {:select {:card {:a 42}}}))
+
+        (let [f! (selector {:req! {{:keys! [a]} :card}
+                            :missing m
+                            :select  s})]
+          (are [m exp] (= exp (f! m))
+            {} {:missing {:card {:a nil}} :select {}}
+            nil {:missing {:card {:a nil}}}
+            {:card {}} {:missing {:card {:a nil}} :select {:card {}}}
+            {:card {:n 42}} {:missing {:card {:a nil}} :select {:card {}}}
+            {:card {:a 42}} {:select {:card {:a 42}}}))))
+
+    (testing "nested selection behavior with _ bindings"
+      (let [exnest_ (selector {{aa :aa saa 'saa
+                                :select _} :nested
+                               aqx ::x
+                               :select _})]
+        (is (= {::x 10000 :nested {:aa 1 'saa 10}}
+               (exnest_ sample-map)))))
+
+    (testing ":req! selector"
+      (let [req!sel (selector {:keys! [a b],
+                               :keys [d z & :c],
+                               :req! {x ::x, {:keys [aa]} :nested},
+                               :or {z 42},
+                               :select sel
+                               :excess exc})]
+        (is (= {:select {:nested {:aa 1}, :z 42, ::x 10000, :c 3, :b 2, :d 4, :a 1},
+                :excess {:e 5, :nested '{saa 10}}}
+               (req!sel sample-map)))))))
 
 (comment
 
