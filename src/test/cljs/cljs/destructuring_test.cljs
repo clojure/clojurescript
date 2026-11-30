@@ -597,7 +597,7 @@
       (is (= [1 2 42] (let [{:keys! [b], :keys [d], :req! {a :long-a}, :or {d 42}} kw-map] [a b d])))
       (is (= [1 2 42] (let [{:syms! [b], :syms [d], :req! {a 'long-a}, :or {d 42}} sym-map] [a b d])))
       (is (= [1 2 42] (let [{:strs! [b], :strs [d], :req! {a "long-a"}, :or {d 42}} str-map] [a b d])))
-      #_(is (thrown? Exception (eval '(let [{:req! {b :b}, :or {b 42}} {}] b)))))
+      )
 
     (testing ":req! with :missing collects"
       (is (= {:long-a nil} (let [{:req! {a :long-a}, :missing miss} {}] miss)))
