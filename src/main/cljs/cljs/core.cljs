@@ -10393,6 +10393,11 @@ reduces them without incurring seq initialization"
   [x]
   (instance? js/RegExp x))
 
+(defn regex?
+  "Returns true if x is a JavaScript RegExp instance."
+  [x]
+  (instance? js/RegExp x))
+
 (defn re-matches
   "Returns the result of (re-find re s) if re fully matches s."
   [re s]
