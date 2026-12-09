@@ -687,8 +687,8 @@
                       :else (throw #?(:clj  (new Exception (core/str "Unsupported map directive: " mk))
                                       :cljs (new js/Error (core/str "Unsupported map directive: " mk)))))))
              xfk (core/fn [mk]
-                   (let [mkns (namespace mk)
-                         mkn (name mk)]
+                   (core/let [mkns (namespace mk)
+                              mkn (name mk)]
                      (if (core/and (.startsWith mkn "keys") mkns)
                        #(if (core/keyword? %)
                           (keyword (core/or (namespace %) mkns) (name %))
