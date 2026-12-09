@@ -5520,6 +5520,19 @@ reduces them without incurring seq initialization"
              (cons p (partition n step pad (drop step s)))
              (list (take n (concat p pad)))))))))
 
+(defn assoc-some
+  "Like assoc but if val is nil returns map unchanged."
+  {:added "1.13.0"}
+  ([map key val] (if (some? val) (assoc map key val) map))
+  ([map key val & kvs]
+   (let [ret (assoc-some map key val)]
+     (if kvs
+       (if (next kvs)
+         (recur ret (first kvs) (second kvs) (nnext kvs))
+         (throw (js/Error.
+                  "assoc expects even number of arguments after map/vector, found odd number")))
+       ret))))
+
 (defn get-in
   "Returns the value in a nested associative structure,
   where ks is a sequence of keys. Returns nil if the key is not present,
