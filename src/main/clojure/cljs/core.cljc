@@ -681,11 +681,19 @@
                   (core/let [mkns (namespace mk)
                              mkn (name mk)]
                     (core/cond
-                      (.startsWith mkn "keys") #(keyword (core/or mkns (namespace %)) (name %))
-                      (.startsWith mkn "syms") #(core/list `quote (core/symbol (core/or mkns (namespace %)) (name %)))
+                      (.startsWith mkn "keys") #(keyword (core/or (namespace %) mkns) (name %))
+                      (.startsWith mkn "syms") #(core/list `quote (core/symbol (core/or (namespace %) mkns) (name %)))
                       (.startsWith mkn "strs") core/str
                       :else (throw #?(:clj  (new Exception (core/str "Unsupported map directive: " mk))
                                       :cljs (new js/Error (core/str "Unsupported map directive: " mk)))))))
+             xfk (core/fn [mk]
+                   (core/let [mkns (namespace mk)
+                              mkn (name mk)]
+                     (if (core/and (.startsWith mkn "keys") mkns)
+                       #(if (core/keyword? %)
+                          (keyword (core/or (namespace %) mkns) (name %))
+                          %)
+                       identity)))
              ret (reduce (core/fn [ret e]
                            (conj ret (val e) (defaults (key e))))
                    bvec gdefaults)
@@ -754,6 +762,7 @@
                        ;; presume binding list directive
                        (core/let [dir bb
                                   tr (xf bb)
+                                  trk (xfk bb)
                                   req? (.endsWith (name bb) "!")
                                   retsel
                                   (core/loop [ret ret, sel sel, bbs (seq bk), preamp? true, b->k b->k]
@@ -774,7 +783,7 @@
                                                                   (new js/Error
                                                                     (core/str "'" bb
                                                                       "' - binding symbols can only appear before '&', use keys after")))))
-                                                     bk (if preamp? (tr bb) bb)]
+                                                     bk (if preamp? (tr bb) (trk bb))]
                                             (recur (if (core/or preamp? req?)
                                                      (push1 ret (if preamp? bb gtemp) bk req?)
                                                      ret)
