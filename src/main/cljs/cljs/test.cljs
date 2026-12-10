@@ -238,7 +238,9 @@
    property of the test environment, and the vars being tested will be
    a list in the :testing-vars property of the test environment.
 
-   For additional event types, see the examples in the code.
+   The event types are:
+   :default :pass :fail :error :summary :begin-test-ns :end-test-ns
+   :begin-test-var :end-test-var
 "}
   cljs.test
   (:require-macros [clojure.template :as temp]
@@ -313,7 +315,9 @@
   ^{:doc "Generic reporting function, may be overridden to plug in
    different report formats (e.g., TAP, JUnit).  Assertions such as
    'is' call 'report' to indicate results.  The argument given to
-   'report' will be a map with a :type key."
+   'report' will be a map with a :type key. See (doc cljs.test)
+   docs under 'EXTENDING TEST-IS' for types of arguments for
+   'report'."
      :dynamic true}
   report (fn [m] [(:reporter (get-current-env)) (:type m)]))
 
