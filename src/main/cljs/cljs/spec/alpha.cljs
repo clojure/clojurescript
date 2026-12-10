@@ -7,7 +7,7 @@
 ;   You must not remove this notice, or any other, from this software.
 
 (ns cljs.spec.alpha
-  (:refer-clojure :exclude [+ * and or cat def keys merge])
+  (:refer-clojure :exclude [+ * and or cat def keys merge regex?])
   (:require-macros [cljs.core :as c]
                    [cljs.spec.alpha :as s])
   (:require [goog.object :as gobj]
