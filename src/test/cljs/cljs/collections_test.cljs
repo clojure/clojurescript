@@ -613,7 +613,7 @@
       (is (not (realized? xs)))
       (is (not (realized? (rest xs))))
       (is (realized? xs))
-      (is (not (realized? (nthrest xs 2))))
+      (is (not (realized? (-> xs rest rest))))
       (is (realized? (rest xs))))))
 
 (deftest test-784
