@@ -2020,14 +2020,16 @@ reduces them without incurring seq initialization"
 (defn nthrest
   "Returns the nth rest of coll, coll when n is 0."
   [coll n]
-    (if (implements? IDrop coll)
-      (if (pos? n)
-        (or (-drop coll (Math/ceil n)) ())
-        coll)
-      (loop [n n xs coll]
-        (if-let [xs (and (pos? n) (seq xs))]
-          (recur (dec n) (rest xs))
-          xs))))
+  (if (pos? n)
+    (or
+      (if (implements? IDrop coll)
+        (-drop coll (Math/ceil n))
+        (loop [n n xs coll]
+          (if-let [xs (and (pos? n) (seq xs))]
+            (recur (dec n) (rest xs))
+            (seq xs))))
+      ())
+    coll))
 
 (defn get
   "Returns the value mapped to key, not-found or nil if key not present
