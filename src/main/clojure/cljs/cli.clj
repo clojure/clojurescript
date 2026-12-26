@@ -549,6 +549,8 @@ present"
     (env/with-compiler-env cenv
       (if-let [path (:watch opts)]
         (if repl?
+          ;; we don't need to call watch because the REPL has its own
+          ;; logic for handling the :watch option
           (build/build source opts cenv)
           (build/watch path opts cenv))
         (build/build source opts cenv))
