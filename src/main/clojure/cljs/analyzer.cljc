@@ -2204,7 +2204,8 @@ x                          (not (contains? ret :info)))
                     (assoc :context :expr)
                     (assoc :def-var true))
                   sym)
-                :op :var)
+                :op :var
+                :def-var true)
          :doc doc
          :jsdoc (:jsdoc sym-meta)}
         (when-let [goog-type (:goog-define sym-meta)]
