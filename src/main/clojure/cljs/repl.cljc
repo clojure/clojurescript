@@ -1081,7 +1081,10 @@
           (cljsc/add-implicit-options
             (merge-with (fn [a b] (if (nil? b) a b))
               repl-opts
-              opts
+              ;; remove `:compiler-env` from opts, it is dubious that
+              ;; it was embedded into opts in the first place rather
+              ;; than being passed as an explicit arg, see `cljs.closure/build`
+              (dissoc opts :compiler-env)
               {:prompt prompt
                :need-prompt need-prompt
                :flush flush
