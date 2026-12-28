@@ -22,11 +22,12 @@
       (assoc :name replacement)
       (assoc-in [:info :name] replacement))))
 
-(defn replace-var? [ast]
+(defn replace-var? [env ast]
   (and (var? ast)
+       (not (:def-var env))
        (contains? ctor->ctor-lite (:name ast))))
 
 (defn use-lite-types
   [env ast _]
   (cond-> ast
-    (replace-var? ast) update-var))
+    (replace-var? env ast) update-var))
